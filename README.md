@@ -7,66 +7,68 @@ A biweekly digest of the most notable pull requests, issues, and discussions acr
 ## Recent editions
 
 <!-- BEGIN:editions -->
+- [Nov 18 to Dec 2, 2026](./updates/2026-12-02.md)
 - [Nov 11 to Nov 25, 2026](./updates/2026-11-25.md)
 - [Nov 4 to Nov 18, 2026](./updates/2026-11-18.md)
 - [Oct 28 to Nov 11, 2026](./updates/2026-11-11.md)
 - [Oct 21 to Nov 4, 2026](./updates/2026-11-04.md)
-- [Oct 14 to Oct 28, 2026](./updates/2026-10-28.md)
 <!-- END:editions -->
 
 ---
 
 <!-- BEGIN:latest -->
-# OpenFeature Community Update: Nov 11 to Nov 25, 2026
+# OpenFeature Community Update: Nov 18 to Dec 2, 2026
 
 _A biweekly digest of the most notable pull requests, issues, and discussions across the [open-feature](https://github.com/open-feature) org._
 
 ## TL;DR
 
-- **The terminal `resolve` operator moved from design into implementation:** [flagd#2127](https://github.com/open-feature/flagd/pull/2127) is merged, with the schema, testbed, and SDK ports still in flight.
-- **Three spec proposals tighten cross-SDK behavior:** [spec#459](https://github.com/open-feature/spec/pull/459) covers context passed to later hooks, [spec#460](https://github.com/open-feature/spec/pull/460) standardizes provider names, and [spec#461](https://github.com/open-feature/spec/pull/461) defines numeric coercion failures.
-- **Operator cluster-scoped configuration is becoming safer:** [open-feature-operator#872](https://github.com/open-feature/open-feature-operator/pull/872), [open-feature-operator#873](https://github.com/open-feature/open-feature-operator/pull/873), and [open-feature-operator#875](https://github.com/open-feature/open-feature-operator/pull/875) are merged.
-- **flagd is adding resource bounds to sync processing:** [flagd#2138](https://github.com/open-feature/flagd/pull/2138) limits response size and evaluator expansion work.
-- **Rust added spec 4.6 HookData support:** [rust-sdk#140](https://github.com/open-feature/rust-sdk/pull/140) gives each hook isolated state across its evaluation stages.
+- **Resolve semantics moved beyond the initial operator merge:** [flagd#2140](https://github.com/open-feature/flagd/pull/2140) and [flagd-testbed#457](https://github.com/open-feature/flagd-testbed/pull/457) cover null variants, free-form reasons, and forgery protection.
+- **Hook context propagation is now specified and implemented in Python:** [spec#459](https://github.com/open-feature/spec/pull/459) shipped the requirement, with [python-sdk#649](https://github.com/open-feature/python-sdk/pull/649) implementing it.
+- **The flagd testbed is becoming reusable across SDKs:** [flagd-testbed#445](https://github.com/open-feature/flagd-testbed/pull/445) and [flagd-testbed#397](https://github.com/open-feature/flagd-testbed/pull/397) move its scenarios and assets into a versioned Go module.
+- **The JavaScript ecosystem is adding Vue support and a standard LoggingHook:** [js-sdk#1515](https://github.com/open-feature/js-sdk/pull/1515) and [js-sdk#1520](https://github.com/open-feature/js-sdk/pull/1520) are in flight.
+- **Rust tracking and Go robustness continue to advance:** [rust-sdk#184](https://github.com/open-feature/rust-sdk/pull/184) adds tracking support, while [go-sdk#664](https://github.com/open-feature/go-sdk/pull/664) prevents comparison panics.
 
 ## Spec & Protocol
+### Shipped
+
+- **Later hooks now receive context returned by earlier before hooks:** [spec#459](https://github.com/open-feature/spec/pull/459) adds Requirement 4.3.10 and conformance coverage for accumulated evaluation context across later before, after, error, and finally stages. [python-sdk#649](https://github.com/open-feature/python-sdk/pull/649) implements the corresponding sequential propagation and lifecycle finalization.
+
 ### Proposals to watch
 
-- **Later hooks would receive context returned by earlier `before` hooks:** [spec#459](https://github.com/open-feature/spec/pull/459) adds Requirement 4.3.10 and a conformance scenario. [python-sdk#687](https://github.com/open-feature/python-sdk/pull/687) implements the corresponding sequential propagation and reports a passing test suite.
-- **Provider metadata and numeric coercion are being made more consistent:** [spec#460](https://github.com/open-feature/spec/pull/460) recommends the same provider metadata name across languages without a `provider` suffix, while [spec#461](https://github.com/open-feature/spec/pull/461) requires `TYPE_MISMATCH` when a numeric result cannot be represented by the requested accessor.
+- **A follow-up clarification tightens context timing and failure behavior:** [spec#465](https://github.com/open-feature/spec/pull/465) updates Requirements 4.3.4 and 4.3.5, requiring incremental merges before later hooks or resolution and adding six scenarios for failed hooks, missing context returns, and isolation between evaluations.
 
-## Terminal `resolve` targeting operator
+## Terminal `resolve` targeting rollout
 
 [flagd#2090](https://github.com/open-feature/flagd/issues/2090) tracks per-branch variants, reasons, and metadata.
 
-- **Reference behavior is now merged:** [flagd#2127](https://github.com/open-feature/flagd/pull/2127) makes `resolve` terminal, supports nested `if` and `fractional` results, and defines rule, flag, and flag-set metadata precedence. Malformed computed arguments fall back to the default variant.
-- **The rollout remains in flight across the ecosystem:** [flagd-schemas#238](https://github.com/open-feature/flagd-schemas/pull/238) defines placement and argument validation, [flagd-testbed#448](https://github.com/open-feature/flagd-testbed/pull/448) adds conformance scenarios, and implementations are proposed in [js-sdk-contrib#1669](https://github.com/open-feature/js-sdk-contrib/pull/1669), [dotnet-sdk-contrib#782](https://github.com/open-feature/dotnet-sdk-contrib/pull/782), and [java-sdk-contrib#1979](https://github.com/open-feature/java-sdk-contrib/pull/1979).
+- **Shipped:** [flagd#2140](https://github.com/open-feature/flagd/pull/2140) makes null variants follow the plain null path and allows free-form reasons, while [flagd-testbed#457](https://github.com/open-feature/flagd-testbed/pull/457) adds matching scenarios and prevents context data from being mistaken for a resolve result.
+- **In flight:** [flagd-schemas#239](https://github.com/open-feature/flagd-schemas/pull/239) tightens targeting argument validation, [python-sdk-contrib#486](https://github.com/open-feature/python-sdk-contrib/pull/486) adds the operator to the Python flagd-core evaluator, and [cpp-sdk-contrib#163](https://github.com/open-feature/cpp-sdk-contrib/pull/163) ports it to the C++ evaluator.
+- **Tracking issues:** [flagd#2141](https://github.com/open-feature/flagd/pull/2141) documents why resolve results must be protected from context data, while [cpp-sdk#161](https://github.com/open-feature/cpp-sdk/issues/161) tracks support for custom reasons in the C++ API.
 
 ## flagd & Operator
 ### flagd
 
-- **Sync source processing is getting bounded:** [flagd#2138](https://github.com/open-feature/flagd/pull/2138) adds configurable `maxResponseSize`, rejects oversized updates without discarding the current ETag or flag state, and replaces unbounded `$evaluators` string expansion with parsed-JSON expansion and cycle detection.
-- **Metadata-change event behavior is gaining conformance coverage:** [flagd-testbed#454](https://github.com/open-feature/flagd-testbed/pull/454) distinguishes effective flag metadata changes from inherited values and documents remaining file-mode differences in Java, Python, and .NET providers.
+- **Targeting evaluation is getting a substantial fast path:** [flagd#2142](https://github.com/open-feature/flagd/pull/2142) decodes targeting once when flags load and avoids repeated JSON round trips for common values, with reported benchmark improvements of 65 to 78 percent and fewer allocations.
+- **HTTP sync can read rotating credentials from a mounted secret:** [flagd#2128](https://github.com/open-feature/flagd/pull/2128) adds `authHeaderPath`, rereads it on every request, lets the path override an inline header, and fails explicitly when the file cannot be read.
+- **OFREP single evaluations now expose feature flag attributes in traces:** [flagd#2106](https://github.com/open-feature/flagd/pull/2106) adds the flag key, result variant, and provider name to the request span.
+- **The testbed now ships as a versioned Go module:** [flagd-testbed#445](https://github.com/open-feature/flagd-testbed/pull/445) replaces the legacy Gherkin suite with Provider TCK extensions, and [flagd-testbed#397](https://github.com/open-feature/flagd-testbed/pull/397) embeds the assets in a root `/v4` module for consumers to pin by release.
 
 ### Operator
 
-- **Cluster-scoped sources now require explicit, controlled sharing:** [open-feature-operator#872](https://github.com/open-feature/open-feature-operator/pull/872) moves source-reference validation into the webhook and reconciler, [open-feature-operator#873](https://github.com/open-feature/open-feature-operator/pull/873) merges cluster resources first so namespaced values win, and [open-feature-operator#875](https://github.com/open-feature/open-feature-operator/pull/875) adds namespace conditions where no condition means no access.
-- **Custom flagd ports have a routing fix under review:** [open-feature-operator#886](https://github.com/open-feature/open-feature-operator/pull/886) makes Services target the named ports that flagd actually listens on, including evaluation, OFREP, sync, and management endpoints.
+- **OFREP Service routing remains a known mismatch:** [open-feature-operator#885](https://github.com/open-feature/open-feature-operator/issues/885) reports that the Service can route to the operator's OFREP port even when flagd listens on the FeatureFlagSource's `ofrepPort`.
 
 ## SDKs & Providers
 
-- **Computed fractional bucket support is spreading:** [js-sdk-contrib#1671](https://github.com/open-feature/js-sdk-contrib/pull/1671) and [python-sdk-contrib#484](https://github.com/open-feature/python-sdk-contrib/pull/484) are open implementations, while [rust-sdk-contrib#198](https://github.com/open-feature/rust-sdk-contrib/issues/198), [dotnet-sdk-contrib#783](https://github.com/open-feature/dotnet-sdk-contrib/issues/783), [python-sdk-contrib#482](https://github.com/open-feature/python-sdk-contrib/issues/482), [java-sdk-contrib#1988](https://github.com/open-feature/java-sdk-contrib/issues/1988), and [js-sdk-contrib#1670](https://github.com/open-feature/js-sdk-contrib/issues/1670) track the remaining ports.
-- **The Python OFREP provider now has environment-based configuration in review:** [python-sdk-contrib#483](https://github.com/open-feature/python-sdk-contrib/pull/483) supports `OFREP_ENDPOINT`, `OFREP_HEADERS`, and `OFREP_TIMEOUT_MS`, with explicit arguments taking precedence and invalid values rejected.
-- **Evaluation and event semantics continue to converge:** [dotnet-sdk#860](https://github.com/open-feature/dotnet-sdk/pull/860) fixes API, transaction, client, invocation, and hook context ordering, while [go-sdk#658](https://github.com/open-feature/go-sdk/pull/658) prevents newer provider events from overtaking pending registration handlers.
-- **The ecosystem catalog added five Railflag providers:** [openfeature.dev#1688](https://github.com/open-feature/openfeature.dev/pull/1688) lists JavaScript, web JavaScript, Python, Go, and Java providers that share in-process test vectors and stream changes.
-
-## Community & Governance
-
-- **Maintainer coverage expanded:** [community#588](https://github.com/open-feature/community/pull/588) adds a Rust approver and [community#590](https://github.com/open-feature/community/pull/590) adds a flagd triager. [community#589](https://github.com/open-feature/community/pull/589) proposes adding another active flagd and operator contributor to the organization and triager group.
+- **Vue support is taking shape in the JavaScript SDK:** [js-sdk#1515](https://github.com/open-feature/js-sdk/pull/1515) adds a Vue 3.3+ wrapper with reactive composables, readiness-aware evaluation, declarative components, and testing utilities. [js-sdk#1520](https://github.com/open-feature/js-sdk/pull/1520) adds the specification-compliant LoggingHook to shared core for both web and server consumers.
+- **Rust is adding tracking support:** [rust-sdk#184](https://github.com/open-feature/rust-sdk/pull/184) introduces `Client::track`, tracking event details, and a provider hook using the same global, client, and invocation context precedence as evaluation.
+- **Go SDK correctness is improving:** [go-sdk#664](https://github.com/open-feature/go-sdk/pull/664) removes panic paths in `StrategyComparison` for dynamically uncomparable values, while [go-sdk#673](https://github.com/open-feature/go-sdk/pull/673) forwards provider event error codes to API and client handlers.
+- **The provider catalog continues to broaden:** [openfeature.dev#1709](https://github.com/open-feature/openfeature.dev/pull/1709) adds Octopus Deploy's Go and Python providers, and [openfeature.dev#1707](https://github.com/open-feature/openfeature.dev/pull/1707) adds ConfigDirector's Go, PHP, and Ruby providers.
+- **Java integration tests are getting a typed flagd container:** [java-sdk-contrib#1993](https://github.com/open-feature/java-sdk-contrib/pull/1993) adds a configurable Testcontainers module with named evaluation, management, sync, and OFREP connections.
 
 ---
 
 _Routine dependency bumps (renovate/dependabot) and automated release PRs are omitted from this digest._
 
-_Generated on 2026-11-25. Covers activity from 2026-11-11 to 2026-11-25._
+_Generated on 2026-12-02. Covers activity from 2026-11-18 to 2026-12-02._
 <!-- END:latest -->
