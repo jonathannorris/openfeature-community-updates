@@ -7,68 +7,59 @@ A biweekly digest of the most notable pull requests, issues, and discussions acr
 ## Recent editions
 
 <!-- BEGIN:editions -->
+- [Nov 25 to Dec 9, 2026](./updates/2026-12-09.md)
 - [Nov 18 to Dec 2, 2026](./updates/2026-12-02.md)
 - [Nov 11 to Nov 25, 2026](./updates/2026-11-25.md)
 - [Nov 4 to Nov 18, 2026](./updates/2026-11-18.md)
 - [Oct 28 to Nov 11, 2026](./updates/2026-11-11.md)
-- [Oct 21 to Nov 4, 2026](./updates/2026-11-04.md)
 <!-- END:editions -->
 
 ---
 
 <!-- BEGIN:latest -->
-# OpenFeature Community Update: Nov 18 to Dec 2, 2026
+# OpenFeature Community Update: Nov 25 to Dec 9, 2026
 
 _A biweekly digest of the most notable pull requests, issues, and discussions across the [open-feature](https://github.com/open-feature) org._
 
 ## TL;DR
 
-- **Resolve semantics moved beyond the initial operator merge:** [flagd#2140](https://github.com/open-feature/flagd/pull/2140) and [flagd-testbed#457](https://github.com/open-feature/flagd-testbed/pull/457) cover null variants, free-form reasons, and forgery protection.
-- **Hook context propagation is now specified and implemented in Python:** [spec#459](https://github.com/open-feature/spec/pull/459) shipped the requirement, with [python-sdk#649](https://github.com/open-feature/python-sdk/pull/649) implementing it.
-- **The flagd testbed is becoming reusable across SDKs:** [flagd-testbed#445](https://github.com/open-feature/flagd-testbed/pull/445) and [flagd-testbed#397](https://github.com/open-feature/flagd-testbed/pull/397) move its scenarios and assets into a versioned Go module.
-- **The JavaScript ecosystem is adding Vue support and a standard LoggingHook:** [js-sdk#1515](https://github.com/open-feature/js-sdk/pull/1515) and [js-sdk#1520](https://github.com/open-feature/js-sdk/pull/1520) are in flight.
-- **Rust tracking and Go robustness continue to advance:** [rust-sdk#184](https://github.com/open-feature/rust-sdk/pull/184) adds tracking support, while [go-sdk#664](https://github.com/open-feature/go-sdk/pull/664) prevents comparison panics.
+- **A shared flagd evaluator contract is taking shape:** [flagd#2145](https://github.com/open-feature/flagd/pull/2145), [flagd#2146](https://github.com/open-feature/flagd/pull/2146), [flagd-testbed#472](https://github.com/open-feature/flagd-testbed/pull/472), and [flagd-evaluator#157](https://github.com/open-feature/flagd-evaluator/pull/157).
+- **Fallback semantics are being separated from provider defaults:** [flagd#2147](https://github.com/open-feature/flagd/issues/2147) proposes one evaluator-level `FALLBACK` contract while providers continue to report `DEFAULT`.
+- **The Dart SDK is working through stable-release gates:** [dart-sdk#167](https://github.com/open-feature/dart-sdk/issues/167), [dart-sdk#166](https://github.com/open-feature/dart-sdk/issues/166), and [dart-sdk#165](https://github.com/open-feature/dart-sdk/issues/165).
+- **Flagd integrations are broadening in Ruby and Swift:** [ruby-sdk-contrib#379](https://github.com/open-feature/ruby-sdk-contrib/issues/379), [ruby-sdk-contrib#378](https://github.com/open-feature/ruby-sdk-contrib/issues/378), [ofrep-swift-client-provider#9](https://github.com/open-feature/ofrep-swift-client-provider/issues/9), and [ofrep-swift-client-provider#12](https://github.com/open-feature/ofrep-swift-client-provider/issues/12).
 
 ## Spec & Protocol
-### Shipped
-
-- **Later hooks now receive context returned by earlier before hooks:** [spec#459](https://github.com/open-feature/spec/pull/459) adds Requirement 4.3.10 and conformance coverage for accumulated evaluation context across later before, after, error, and finally stages. [python-sdk#649](https://github.com/open-feature/python-sdk/pull/649) implements the corresponding sequential propagation and lifecycle finalization.
-
 ### Proposals to watch
 
-- **A follow-up clarification tightens context timing and failure behavior:** [spec#465](https://github.com/open-feature/spec/pull/465) updates Requirements 4.3.4 and 4.3.5, requiring incremental merges before later hooks or resolution and adding six scenarios for failed hooks, missing context returns, and isolation between evaluations.
+- **Providers may be able to supply tracking at initialization:** [spec#466](https://github.com/open-feature/spec/issues/466) proposes an optional `track` handler in the provider initialization object, allowing clients to use the tracking contract without extending a provider implementation.
+- **Structure evaluations may get an explicit scalar rule:** [spec#464](https://github.com/open-feature/spec/issues/464) proposes defining structures as maps or lists and returning `TYPE_MISMATCH` when a boolean, string, or number is requested as a structure.
+- **OFREP retry headers could align with HTTP semantics:** [protocol#90](https://github.com/open-feature/protocol/issues/90) proposes accepting seconds or an RFC 9110 `HTTP-date`, while retaining RFC 3339 parsing for compatibility with existing servers.
 
-## Terminal `resolve` targeting rollout
+## flagd evaluator convergence
 
-[flagd#2090](https://github.com/open-feature/flagd/issues/2090) tracks per-branch variants, reasons, and metadata.
+[flagd#2147](https://github.com/open-feature/flagd/issues/2147) tracks whether evaluator-level results should distinguish `FALLBACK` from provider-level `DEFAULT`.
 
-- **Shipped:** [flagd#2140](https://github.com/open-feature/flagd/pull/2140) makes null variants follow the plain null path and allows free-form reasons, while [flagd-testbed#457](https://github.com/open-feature/flagd-testbed/pull/457) adds matching scenarios and prevents context data from being mistaken for a resolve result.
-- **In flight:** [flagd-schemas#239](https://github.com/open-feature/flagd-schemas/pull/239) tightens targeting argument validation, [python-sdk-contrib#486](https://github.com/open-feature/python-sdk-contrib/pull/486) adds the operator to the Python flagd-core evaluator, and [cpp-sdk-contrib#163](https://github.com/open-feature/cpp-sdk-contrib/pull/163) ports it to the C++ evaluator.
-- **Tracking issues:** [flagd#2141](https://github.com/open-feature/flagd/pull/2141) documents why resolve results must be protected from context data, while [cpp-sdk#161](https://github.com/open-feature/cpp-sdk/issues/161) tracks support for custom reasons in the C++ API.
+- **Shipped:** [flagd-evaluator#157](https://github.com/open-feature/flagd-evaluator/pull/157) makes the Rust/WASM core report `FALLBACK` for an undetermined variant and `ERROR` with `FLAG_NOT_FOUND` for unknown flags, while its Go, Java, .NET, JavaScript, and Python wrappers expose `DEFAULT`. [flagd-testbed#472](https://github.com/open-feature/flagd-testbed/pull/472) exposes evaluator features and flags through Go, released in [flagd-testbed#473](https://github.com/open-feature/flagd-testbed/pull/473).
+- **In flight:** [flagd#2145](https://github.com/open-feature/flagd/pull/2145) adds a dependency-free Go `flagd/api` Evaluator interface and a native core adapter. [flagd#2146](https://github.com/open-feature/flagd/pull/2146) adds the matching Go testkit and runs 163 scenarios with 898 steps against core.
 
 ## flagd & Operator
 ### flagd
 
-- **Targeting evaluation is getting a substantial fast path:** [flagd#2142](https://github.com/open-feature/flagd/pull/2142) decodes targeting once when flags load and avoids repeated JSON round trips for common values, with reported benchmark improvements of 65 to 78 percent and fewer allocations.
-- **HTTP sync can read rotating credentials from a mounted secret:** [flagd#2128](https://github.com/open-feature/flagd/pull/2128) adds `authHeaderPath`, rereads it on every request, lets the path override an inline header, and fails explicitly when the file cannot be read.
-- **OFREP single evaluations now expose feature flag attributes in traces:** [flagd#2106](https://github.com/open-feature/flagd/pull/2106) adds the flag key, result variant, and provider name to the request span.
-- **The testbed now ships as a versioned Go module:** [flagd-testbed#445](https://github.com/open-feature/flagd-testbed/pull/445) replaces the legacy Gherkin suite with Provider TCK extensions, and [flagd-testbed#397](https://github.com/open-feature/flagd-testbed/pull/397) embeds the assets in a root `/v4` module for consumers to pin by release.
-
-### Operator
-
-- **OFREP Service routing remains a known mismatch:** [open-feature-operator#885](https://github.com/open-feature/open-feature-operator/issues/885) reports that the Service can route to the operator's OFREP port even when flagd listens on the FeatureFlagSource's `ofrepPort`.
+- **Client-supplied file selectors are becoming opt-in:** [flagd#2144](https://github.com/open-feature/flagd/pull/2144) disables `file:` selectors by default in the flagd proxy, preserving an explicit opt-in for debugging and load tests.
 
 ## SDKs & Providers
 
-- **Vue support is taking shape in the JavaScript SDK:** [js-sdk#1515](https://github.com/open-feature/js-sdk/pull/1515) adds a Vue 3.3+ wrapper with reactive composables, readiness-aware evaluation, declarative components, and testing utilities. [js-sdk#1520](https://github.com/open-feature/js-sdk/pull/1520) adds the specification-compliant LoggingHook to shared core for both web and server consumers.
-- **Rust is adding tracking support:** [rust-sdk#184](https://github.com/open-feature/rust-sdk/pull/184) introduces `Client::track`, tracking event details, and a provider hook using the same global, client, and invocation context precedence as evaluation.
-- **Go SDK correctness is improving:** [go-sdk#664](https://github.com/open-feature/go-sdk/pull/664) removes panic paths in `StrategyComparison` for dynamically uncomparable values, while [go-sdk#673](https://github.com/open-feature/go-sdk/pull/673) forwards provider event error codes to API and client handlers.
-- **The provider catalog continues to broaden:** [openfeature.dev#1709](https://github.com/open-feature/openfeature.dev/pull/1709) adds Octopus Deploy's Go and Python providers, and [openfeature.dev#1707](https://github.com/open-feature/openfeature.dev/pull/1707) adds ConfigDirector's Go, PHP, and Ruby providers.
-- **Java integration tests are getting a typed flagd container:** [java-sdk-contrib#1993](https://github.com/open-feature/java-sdk-contrib/pull/1993) adds a configurable Testcontainers module with named evaluation, management, sync, and OFREP connections.
+- **Dart is closing its conformance and publication gaps:** [dart-sdk#167](https://github.com/open-feature/dart-sdk/issues/167) tracks requirement-indexed evidence and stable client 0.0.1 gates, [dart-sdk#166](https://github.com/open-feature/dart-sdk/issues/166) covers a shared contract suite against two providers, and [dart-sdk#165](https://github.com/open-feature/dart-sdk/issues/165) covers server 0.9 conformance, migration fixtures, and external-provider validation.
+- **Ruby is assembling a full flagd provider path:** [ruby-sdk-contrib#371](https://github.com/open-feature/ruby-sdk-contrib/issues/371) tracks the in-process evaluation core, with [ruby-sdk-contrib#379](https://github.com/open-feature/ruby-sdk-contrib/issues/379) adding lifecycle, configuration, and events, [ruby-sdk-contrib#378](https://github.com/open-feature/ruby-sdk-contrib/issues/378) adding file mode, and [ruby-sdk-contrib#376](https://github.com/open-feature/ruby-sdk-contrib/issues/376) adding the in-process `resolve` operator.
+- **The Swift OFREP provider is moving beyond its initial implementation:** [ofrep-swift-client-provider#9](https://github.com/open-feature/ofrep-swift-client-provider/issues/9) proposes SSE change notifications and change-detection modes, [ofrep-swift-client-provider#10](https://github.com/open-feature/ofrep-swift-client-provider/issues/10) adds local persistence, and [ofrep-swift-client-provider#12](https://github.com/open-feature/ofrep-swift-client-provider/issues/12) adds dynamic request headers.
+
+## Community & Governance
+
+- **The 2027 Governance Committee election is scheduled:** [community#593](https://github.com/open-feature/community/issues/593) opens nominations from Jan 5 to Jan 18, with voting from Jan 25 to Feb 8. [community#594](https://github.com/open-feature/community/pull/594) adds the election guidelines, candidate list, three open seats, and the charter's cross-employer endorsement requirement.
 
 ---
 
 _Routine dependency bumps (renovate/dependabot) and automated release PRs are omitted from this digest._
 
-_Generated on 2026-12-02. Covers activity from 2026-11-18 to 2026-12-02._
+_Generated on 2026-12-09. Covers activity from 2026-11-25 to 2026-12-09._
 <!-- END:latest -->
